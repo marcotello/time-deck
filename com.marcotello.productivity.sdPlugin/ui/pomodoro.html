@@ -3,51 +3,63 @@
 <head>
     <meta charset="utf-8" />
     <title>Pomodoro Timer Settings</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            font-size: 12px;
-            color: #d8d8d8;
-            background-color: #2d2d2d;
-            margin: 0;
-            padding: 12px;
-            box-sizing: border-box;
-        }
-        h2 {
-            font-size: 13px;
-            margin: 0 0 8px 0;
-            color: #ffffff;
-        }
-        p {
-            margin: 0 0 8px 0;
-            line-height: 1.4;
-            color: #a0a0a0;
-        }
-        .instruction-box {
-            background-color: #1e1e1e;
-            border-radius: 4px;
-            padding: 8px 10px;
-            margin-top: 8px;
-        }
-        .instruction-item {
-            margin-bottom: 6px;
-        }
-        .instruction-item:last-child {
-            margin-bottom: 0;
-        }
-        .key-action {
-            color: #4daafc;
-            font-weight: 600;
-        }
-    </style>
+    <link rel="stylesheet" href="sdpi.css" />
 </head>
 <body>
     <h2>Pomodoro Timer</h2>
-    <p>Default interval: 25 minutes work, 5 minutes break across 4 cycles.</p>
-    <div class="instruction-box">
-        <div class="instruction-item"><span class="key-action">Single Tap:</span> Start / Pause</div>
-        <div class="instruction-item"><span class="key-action">Double Tap:</span> Reset Timer (keeps cycle)</div>
-        <div class="instruction-item"><span class="key-action">Long Press:</span> Hard Reset (resets to 0/4)</div>
+    <p class="description">Standard 25-minute work intervals and 5-minute short breaks with cycle progression.</p>
+
+    <div class="card">
+        <div class="card-title">Key Gestures</div>
+        <div class="gesture-list">
+            <div class="gesture-item">
+                <span class="badge badge-primary">Single Tap</span>
+                <span class="gesture-desc">Start / Pause timer</span>
+            </div>
+            <div class="gesture-item">
+                <span class="badge badge-warning">Double Tap</span>
+                <span class="gesture-desc">Reset interval (keep cycle)</span>
+            </div>
+            <div class="gesture-item">
+                <span class="badge badge-danger">Long Press (&gt;1.5s)</span>
+                <span class="gesture-desc">Hard reset (reset to 0/4)</span>
+            </div>
+        </div>
     </div>
+
+    <div class="card">
+        <div class="card-title">Default Intervals</div>
+        <div class="gesture-list">
+            <div class="gesture-item">
+                <span class="gesture-desc">Work Duration</span>
+                <span class="badge badge-primary">25 minutes</span>
+            </div>
+            <div class="gesture-item">
+                <span class="gesture-desc">Break Duration</span>
+                <span class="badge badge-primary">5 minutes</span>
+            </div>
+            <div class="gesture-item">
+                <span class="gesture-desc">Break Alert</span>
+                <span class="badge badge-danger">10s red alert</span>
+            </div>
+            <div class="gesture-item">
+                <span class="gesture-desc">Block Target</span>
+                <span class="badge badge-warning">4 cycles</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-row">
+        <div class="status-dot"></div>
+        <span>Active &amp; connected to Stream Deck</span>
+    </div>
+
+    <script src="sdpi.js"></script>
+    <script>
+        // Handshake initialized via sdpi.js
+        window.onSettingsLoaded(function(settings) {
+            // Placeholder for future custom duration settings
+        });
+    </script>
 </body>
 </html>
