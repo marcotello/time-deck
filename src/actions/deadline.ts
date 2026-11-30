@@ -6,7 +6,7 @@ import {
   WillAppearEvent,
   WillDisappearEvent
 } from "@elgato/streamdeck";
-import { formatDeadline } from "../utils/date-utils";
+import { DeadlineResult, formatDeadline } from "../utils/date-utils";
 import { createKeySvg } from "../utils/svg-utils";
 
 export type DeadlineSettings = {
@@ -16,8 +16,47 @@ export type DeadlineSettings = {
 };
 
 /**
+ * Generates the SVG key image for the Deadline Counter.
+ */
+export function renderDeadlineKey(title: string, result: DeadlineResult): string {
+  let backgroundColor = "#111827";
+  const centerColor = "#ffffff";
+  let bottomLabel = "";
+
+  if (result.isZero) {
+    backgroundColor = "#0284c7"; // Solid blue highlight when reached
+    bottomLabel = "REACHED";
+  } else if (result.isPast) {
+    backgroundColor = "#dc2626"; // Solid red when overdue
+    bottomLabel = "OVERDUE";
+  }
+
+  return createKeySvg({
+    backgroundColor,
+    topText: {
+      text: title,
+      fill: result.isPast || result.isZero ? "#ffffff" : "#94a3b8",
+      fontSize: 18,
+      fontWeight: "600"
+    },
+    centerText: {
+      text: result.text,
+      fill: centerColor,
+      fontSize: result.text.length <= 3 ? 46 : 28,
+      fontWeight: "800"
+    },
+    bottomText: bottomLabel ? {
+      text: bottomLabel,
+      fill: "#ffffff",
+      fontSize: 13,
+      fontWeight: "700"
+    } : undefined
+  });
+}
+
+/**
  * Action class for the Deadline Counter.
- * Dynamically computes remaining or overdue duration and refreshes the LCD display via a lightweight ticker.
+ * Dynamically computes remaining or overdue duration and refreshes the LCD display via a 1-second ticker.
  */
 @action({ UUID: "com.marcotello.productivity.deadline" })
 export class DeadlineAction extends SingletonAction<DeadlineSettings> {
@@ -48,37 +87,13 @@ export class DeadlineAction extends SingletonAction<DeadlineSettings> {
 
     const targetDate = new Date(settings.targetDateTime);
     const result = formatDeadline(targetDate);
-
-    let backgroundColor = "#111827";
-    const centerColor = "#ffffff";
-
-    if (result.isZero) {
-      backgroundColor = "#0284c7"; // Solid blue highlight when reached
-    } else if (result.isPast) {
-      backgroundColor = "#dc2626"; // Solid red when overdue
-    }
-
-    const svg = createKeySvg({
-      backgroundColor,
-      topText: {
-        text: title,
-        fill: result.isPast || result.isZero ? "#ffffff" : "#94a3b8",
-        fontSize: 18,
-        fontWeight: "600"
-      },
-      centerText: {
-        text: result.text,
-        fill: centerColor,
-        fontSize: result.text.length <= 3 ? 46 : 28,
-        fontWeight: "800"
-      }
-    });
+    const svg = renderDeadlineKey(title, result);
 
     await actionTarget.setImage(svg);
   }
 
   /**
-   * Starts periodic ticker for a key instance.
+   * Starts periodic 1-second ticker for a key instance.
    */
   public startTicker(actionId: string, actionTarget: Action<DeadlineSettings>, settings: DeadlineSettings): void {
     this.stopTicker(actionId);
@@ -93,7 +108,7 @@ export class DeadlineAction extends SingletonAction<DeadlineSettings> {
       if (current) {
         await this.updateDisplay(actionTarget, current);
       }
-    }, 5000);
+    }, 1000);
 
     this.intervals.set(actionId, interval);
   }

@@ -43,12 +43,12 @@ export interface DeadlineResult {
 
 /**
  * Calculates the remaining time or overdue duration for a target deadline.
- * - If target is reached (0 seconds remaining): text = "0", isZero = true
- * - If target is in the future:
+ * - When target is reached and within the first minute (0 to -59 seconds): text = "0", isZero = true
+ * - When target is in the future:
  *     - If >= 1 day: "Xd Xh"
  *     - If < 1 day and >= 1 hour: "Xh"
  *     - If < 1 hour: "Xm"
- * - If target is in the past:
+ * - When target is overdue (<= -60 seconds):
  *     - If >= 1 day overdue: "-Xd Xh"
  *     - If < 1 day overdue and >= 1 hour: "-Xh"
  *     - If < 1 hour overdue: "-Xm"
@@ -57,12 +57,13 @@ export function formatDeadline(targetDate: Date, fromDate: Date = new Date()): D
   const diffMs = targetDate.getTime() - fromDate.getTime();
   const diffSeconds = Math.round(diffMs / 1000);
 
-  if (diffSeconds === 0) {
+  // Deadline arrival window (from exact 0 up to 59 seconds elapsed)
+  if (diffSeconds <= 0 && diffSeconds > -60) {
     return {
       text: "0",
       isPast: false,
       isZero: true,
-      diffSeconds: 0
+      diffSeconds
     };
   }
 
@@ -97,7 +98,7 @@ export function formatDeadline(targetDate: Date, fromDate: Date = new Date()): D
     };
   }
 
-  // Overdue / Past deadline
+  // Overdue / Past deadline (diffSeconds <= -60)
   const overdueSeconds = Math.abs(diffSeconds);
   const overdueDays = Math.floor(overdueSeconds / 86_400);
   const overdueHours = Math.floor((overdueSeconds % 86_400) / 3600);
