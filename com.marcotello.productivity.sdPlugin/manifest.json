@@ -1,0 +1,96 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"Name": "Productivity",
+	"Version": "0.1.0.0",
+	"Author": "Marco Tello",
+	"Actions": [
+		{
+			"Name": "Pomodoro Timer",
+			"UUID": "com.marcotello.productivity.pomodoro",
+			"Icon": "imgs/actions/pomodoro/icon",
+			"Tooltip": "Pomodoro timer with cycle tracking",
+			"PropertyInspectorPath": "ui/pomodoro.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/pomodoro/key",
+					"TitleAlignment": "middle"
+				}
+			]
+		},
+		{
+			"Name": "Deadline Counter",
+			"UUID": "com.marcotello.productivity.deadline",
+			"Icon": "imgs/actions/deadline/icon",
+			"Tooltip": "Track remaining time to a deadline",
+			"PropertyInspectorPath": "ui/deadline.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/deadline/key",
+					"TitleAlignment": "middle"
+				}
+			]
+		},
+		{
+			"Name": "Week Number",
+			"UUID": "com.marcotello.productivity.week-number",
+			"Icon": "imgs/actions/week-number/icon",
+			"Tooltip": "Current ISO 8601 week number",
+			"PropertyInspectorPath": "ui/week-number.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/week-number/key",
+					"TitleAlignment": "middle"
+				}
+			]
+		},
+		{
+			"Name": "Important Day Notifier",
+			"UUID": "com.marcotello.productivity.important-day",
+			"Icon": "imgs/actions/important-day/icon",
+			"Tooltip": "Countdown to important dates and events",
+			"PropertyInspectorPath": "ui/important-day.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/important-day/key",
+					"TitleAlignment": "middle"
+				}
+			]
+		}
+	],
+	"Category": "Productivity",
+	"CategoryIcon": "imgs/plugin/category-icon",
+	"CodePath": "bin/plugin.js",
+	"Description": "Cross-platform productivity plugin with Pomodoro, Deadline counter, Week number, and Important day notifier.",
+	"Icon": "imgs/plugin/marketplace",
+	"SDKVersion": 2,
+	"Software": {
+		"MinimumVersion": "6.5"
+	},
+	"OS": [
+		{
+			"Platform": "mac",
+			"MinimumVersion": "12"
+		},
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Nodejs": {
+		"Version": "20",
+		"Debug": "enabled"
+	},
+	"UUID": "com.marcotello.productivity"
+}

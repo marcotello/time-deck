@@ -1,0 +1,27 @@
+{
+  "name": "com.marcotello.productivity",
+  "version": "0.1.0",
+  "description": "Cross-platform productivity plugin for Stream Deck and OpenDeck",
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "watch": "rollup -c -w",
+    "validate": "streamdeck validate com.marcotello.productivity.sdPlugin",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.5",
+    "@rollup/plugin-commonjs": "^28.0.2",
+    "@rollup/plugin-node-resolve": "^15.2.3",
+    "@rollup/plugin-terser": "^0.4.4",
+    "@rollup/plugin-typescript": "^12.1.2",
+    "@tsconfig/node20": "^20.1.4",
+    "@types/node": "^20.17.19",
+    "rollup": "^4.24.0",
+    "tslib": "^2.8.0",
+    "typescript": "^5.6.3"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.6"
+  }
+}
