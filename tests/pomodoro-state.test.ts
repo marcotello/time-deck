@@ -134,6 +134,69 @@ describe("pomodoro-state", () => {
       assert.equal(result.state.remainingSeconds, DEFAULT_WORK_DURATION);
       assert.equal(result.state.currentCycle, 2);
     });
+
+    it("should wrap cycle count from 4/4 back to 0/4 upon completing 4th cycle break", () => {
+      const fourthBreakFinishing = {
+        ...createInitialPomodoroState(),
+        currentCycle: 4,
+        totalCycles: 4,
+        status: "running" as const,
+        phase: "break" as const,
+        remainingSeconds: 1,
+        alertRemainingSeconds: 0
+      };
+      const result = tickPomodoro(fourthBreakFinishing);
+      assert.equal(result.event, "break_completed");
+      assert.equal(result.state.phase, "work");
+      assert.equal(result.state.status, "idle");
+      assert.equal(result.state.remainingSeconds, DEFAULT_WORK_DURATION);
+      assert.equal(result.state.currentCycle, 0);
+    });
+
+    it("should decay alertRemainingSeconds from 10 to 0 across 10 ticks", () => {
+      let state = {
+        ...createInitialPomodoroState(),
+        status: "running" as const,
+        phase: "break" as const,
+        remainingSeconds: 300,
+        alertRemainingSeconds: 10
+      };
+
+      for (let i = 10; i >= 1; i--) {
+        assert.equal(state.alertRemainingSeconds, i);
+        state = tickPomodoro(state).state;
+      }
+      assert.equal(state.alertRemainingSeconds, 0);
+    });
+    it("should allow resetting from break back to work while preserving cycle on double tap", () => {
+      const breakState = {
+        ...createInitialPomodoroState(),
+        phase: "break" as const,
+        status: "running" as const,
+        remainingSeconds: 150,
+        currentCycle: 3
+      };
+      const reset = resetCurrentInterval(breakState);
+      assert.equal(reset.phase, "work");
+      assert.equal(reset.status, "idle");
+      assert.equal(reset.remainingSeconds, DEFAULT_WORK_DURATION);
+      assert.equal(reset.currentCycle, 3);
+    });
+
+    it("should hard reset from break back to 0/4 and 25 min work on long press", () => {
+      const breakState = {
+        ...createInitialPomodoroState(),
+        phase: "break" as const,
+        status: "running" as const,
+        remainingSeconds: 150,
+        currentCycle: 3
+      };
+      const reset = hardReset(breakState);
+      assert.equal(reset.phase, "work");
+      assert.equal(reset.status, "idle");
+      assert.equal(reset.remainingSeconds, DEFAULT_WORK_DURATION);
+      assert.equal(reset.currentCycle, 0);
+    });
   });
 
   describe("renderPomodoroKey", () => {

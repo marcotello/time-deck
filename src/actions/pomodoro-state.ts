@@ -122,13 +122,14 @@ export function tickPomodoro(state: PomodoroState): TickResult {
 
   // 5-minute break reached 0: stop, reset to work duration, increment cycle count, wait for single press
   const nextCycle = state.currentCycle + 1;
+  const targetCycle = nextCycle > state.totalCycles ? 0 : nextCycle;
   return {
     state: {
       ...state,
       phase: "work",
       status: "idle",
       remainingSeconds: state.workDuration,
-      currentCycle: nextCycle > state.totalCycles ? state.totalCycles : nextCycle,
+      currentCycle: targetCycle,
       alertRemainingSeconds: 0
     },
     event: "break_completed"
