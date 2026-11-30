@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Compiled Stream Deck / OpenDeck plugin output & packaged archives
+*.sdPlugin/bin/
+*.streamDeckPlugin
+dist/
+build/
+
+# Logs & runtime debug files
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment variables & local secrets (e.g. test API keys)
+.env
+.env.*
+!.env.example
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# IDEs & Editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files (Linux, Windows, macOS)
+.DS_Store
+Thumbs.db
+Desktop.ini
