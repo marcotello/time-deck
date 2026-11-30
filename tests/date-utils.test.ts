@@ -74,6 +74,30 @@ describe("date-utils", () => {
       assert.equal(result.isPast, false);
     });
 
+    it("should format future deadline under 24 hours as Xh", () => {
+      const now = new Date("2026-11-29T10:00:00Z");
+      const target = new Date("2026-11-29T18:00:00Z"); // 8 hours later
+      const result = formatDeadline(target, now);
+      assert.equal(result.text, "8h");
+      assert.equal(result.isPast, false);
+    });
+
+    it("should format future deadline under 1 hour as Xm", () => {
+      const now = new Date("2026-11-29T10:00:00Z");
+      const target = new Date("2026-11-29T10:45:00Z"); // 45 minutes later
+      const result = formatDeadline(target, now);
+      assert.equal(result.text, "45m");
+      assert.equal(result.isPast, false);
+    });
+
+    it("should format overdue deadline under 1 hour as -Xm", () => {
+      const now = new Date("2026-11-29T10:30:00Z");
+      const target = new Date("2026-11-29T10:05:00Z"); // 25 minutes ago
+      const result = formatDeadline(target, now);
+      assert.equal(result.text, "-25m");
+      assert.equal(result.isPast, true);
+    });
+
     it("should format negative hours for overdue deadline under 24 hours", () => {
       const now = new Date("2026-11-29T15:00:00Z");
       const target = new Date("2026-11-29T12:00:00Z"); // 3 hours ago

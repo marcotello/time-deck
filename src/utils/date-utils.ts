@@ -43,9 +43,15 @@ export interface DeadlineResult {
 
 /**
  * Calculates the remaining time or overdue duration for a target deadline.
- * - If target is reached (within +/- 1 second): text = "0", isZero = true
- * - If target is in the future: text = "Xd Xh", isPast = false
- * - If target is in the past: text = "-Xh" or "-Xd Xh", isPast = true
+ * - If target is reached (0 seconds remaining): text = "0", isZero = true
+ * - If target is in the future:
+ *     - If >= 1 day: "Xd Xh"
+ *     - If < 1 day and >= 1 hour: "Xh"
+ *     - If < 1 hour: "Xm"
+ * - If target is in the past:
+ *     - If >= 1 day overdue: "-Xd Xh"
+ *     - If < 1 day overdue and >= 1 hour: "-Xh"
+ *     - If < 1 hour overdue: "-Xm"
  */
 export function formatDeadline(targetDate: Date, fromDate: Date = new Date()): DeadlineResult {
   const diffMs = targetDate.getTime() - fromDate.getTime();
@@ -63,8 +69,28 @@ export function formatDeadline(targetDate: Date, fromDate: Date = new Date()): D
   if (diffSeconds > 0) {
     const days = Math.floor(diffSeconds / 86_400);
     const hours = Math.floor((diffSeconds % 86_400) / 3600);
+
+    if (days > 0) {
+      return {
+        text: `${days}d ${hours}h`,
+        isPast: false,
+        isZero: false,
+        diffSeconds
+      };
+    }
+
+    if (hours > 0) {
+      return {
+        text: `${hours}h`,
+        isPast: false,
+        isZero: false,
+        diffSeconds
+      };
+    }
+
+    const minutes = Math.floor(diffSeconds / 60);
     return {
-      text: `${days}d ${hours}h`,
+      text: `${minutes}m`,
       isPast: false,
       isZero: false,
       diffSeconds
@@ -76,7 +102,15 @@ export function formatDeadline(targetDate: Date, fromDate: Date = new Date()): D
   const overdueDays = Math.floor(overdueSeconds / 86_400);
   const overdueHours = Math.floor((overdueSeconds % 86_400) / 3600);
 
-  const text = overdueDays > 0 ? `-${overdueDays}d ${overdueHours}h` : `-${overdueHours}h`;
+  let text: string;
+  if (overdueDays > 0) {
+    text = `-${overdueDays}d ${overdueHours}h`;
+  } else if (overdueHours > 0) {
+    text = `-${overdueHours}h`;
+  } else {
+    const overdueMinutes = Math.floor(overdueSeconds / 60);
+    text = `-${overdueMinutes}m`;
+  }
 
   return {
     text,

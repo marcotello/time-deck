@@ -1,8 +1,10 @@
 import {
   action,
+  Action,
   DidReceiveSettingsEvent,
   SingletonAction,
-  WillAppearEvent
+  WillAppearEvent,
+  WillDisappearEvent
 } from "@elgato/streamdeck";
 import { formatDeadline } from "../utils/date-utils";
 import { createKeySvg } from "../utils/svg-utils";
@@ -15,14 +17,18 @@ export type DeadlineSettings = {
 
 /**
  * Action class for the Deadline Counter.
+ * Dynamically computes remaining or overdue duration and refreshes the LCD display via a lightweight ticker.
  */
 @action({ UUID: "com.marcotello.productivity.deadline" })
 export class DeadlineAction extends SingletonAction<DeadlineSettings> {
+  private intervals = new Map<string, NodeJS.Timeout>();
+  private instanceSettings = new Map<string, DeadlineSettings>();
+
   /**
    * Refreshes the LCD key image based on configured deadline settings.
    */
-  public async updateDisplay(action: WillAppearEvent<DeadlineSettings>["action"], settings: DeadlineSettings): Promise<void> {
-    if (!action.isKey()) {
+  public async updateDisplay(actionTarget: Action<DeadlineSettings>, settings: DeadlineSettings): Promise<void> {
+    if (!actionTarget.isKey()) {
       return;
     }
 
@@ -36,7 +42,7 @@ export class DeadlineAction extends SingletonAction<DeadlineSettings> {
         centerText: { text: "SET DATE", fill: "#f59e0b", fontSize: 20 },
         bottomText: { text: "IN PI", fill: "#71717a", fontSize: 14 }
       });
-      await action.setImage(svg);
+      await actionTarget.setImage(svg);
       return;
     }
 
@@ -44,7 +50,7 @@ export class DeadlineAction extends SingletonAction<DeadlineSettings> {
     const result = formatDeadline(targetDate);
 
     let backgroundColor = "#111827";
-    let centerColor = "#ffffff";
+    const centerColor = "#ffffff";
 
     if (result.isZero) {
       backgroundColor = "#0284c7"; // Solid blue highlight when reached
@@ -68,14 +74,53 @@ export class DeadlineAction extends SingletonAction<DeadlineSettings> {
       }
     });
 
-    await action.setImage(svg);
+    await actionTarget.setImage(svg);
+  }
+
+  /**
+   * Starts periodic ticker for a key instance.
+   */
+  public startTicker(actionId: string, actionTarget: Action<DeadlineSettings>, settings: DeadlineSettings): void {
+    this.stopTicker(actionId);
+    this.instanceSettings.set(actionId, settings);
+
+    if (!settings.targetDateTime) {
+      return;
+    }
+
+    const interval = setInterval(async () => {
+      const current = this.instanceSettings.get(actionId);
+      if (current) {
+        await this.updateDisplay(actionTarget, current);
+      }
+    }, 5000);
+
+    this.intervals.set(actionId, interval);
+  }
+
+  /**
+   * Stops periodic ticker for a key instance.
+   */
+  public stopTicker(actionId: string): void {
+    const existing = this.intervals.get(actionId);
+    if (existing) {
+      clearInterval(existing);
+      this.intervals.delete(actionId);
+    }
   }
 
   override async onWillAppear(ev: WillAppearEvent<DeadlineSettings>): Promise<void> {
+    this.startTicker(ev.action.id, ev.action, ev.payload.settings);
     await this.updateDisplay(ev.action, ev.payload.settings);
   }
 
   override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<DeadlineSettings>): Promise<void> {
+    this.startTicker(ev.action.id, ev.action, ev.payload.settings);
     await this.updateDisplay(ev.action, ev.payload.settings);
+  }
+
+  override async onWillDisappear(ev: WillDisappearEvent<DeadlineSettings>): Promise<void> {
+    this.stopTicker(ev.action.id);
+    this.instanceSettings.delete(ev.action.id);
   }
 }
