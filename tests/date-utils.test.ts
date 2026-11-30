@@ -1,0 +1,114 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import {
+  getIsoWeekNumber,
+  padZero,
+  formatMinutesSeconds,
+  formatDeadline,
+  getDaysDifference
+} from "../src/utils/date-utils.ts";
+
+describe("date-utils", () => {
+  describe("getIsoWeekNumber", () => {
+    it("should calculate correct ISO week number for mid-year", () => {
+      // 2026-11-29 is a Sunday in Week 48
+      const d = new Date(2026, 10, 29);
+      assert.equal(getIsoWeekNumber(d), 48);
+    });
+
+    it("should calculate correct ISO week for 2024 start", () => {
+      // 2024-01-01 was a Monday in Week 1
+      const d = new Date(2024, 0, 1);
+      assert.equal(getIsoWeekNumber(d), 1);
+    });
+
+    it("should handle boundary week 52/53", () => {
+      // 2024-12-30 was a Monday in Week 1 of 2025
+      const d = new Date(2024, 11, 30);
+      assert.equal(getIsoWeekNumber(d), 1);
+    });
+  });
+
+  describe("padZero", () => {
+    it("should pad single digit numbers with zero", () => {
+      assert.equal(padZero(5), "05");
+      assert.equal(padZero(0), "00");
+    });
+
+    it("should leave two-digit numbers unchanged", () => {
+      assert.equal(padZero(25), "25");
+    });
+  });
+
+  describe("formatMinutesSeconds", () => {
+    it("should format 25 minutes as 25:00", () => {
+      assert.equal(formatMinutesSeconds(1500), "25:00");
+    });
+
+    it("should format 5 minutes as 05:00", () => {
+      assert.equal(formatMinutesSeconds(300), "05:00");
+    });
+
+    it("should format remaining seconds accurately", () => {
+      assert.equal(formatMinutesSeconds(65), "01:05");
+      assert.equal(formatMinutesSeconds(0), "00:00");
+    });
+  });
+
+  describe("formatDeadline", () => {
+    it("should format future deadline as Xd Xh", () => {
+      const now = new Date("2026-11-29T10:00:00Z");
+      const target = new Date("2026-12-04T22:00:00Z"); // 5 days, 12 hours later
+      const result = formatDeadline(target, now);
+      assert.equal(result.text, "5d 12h");
+      assert.equal(result.isPast, false);
+      assert.equal(result.isZero, false);
+    });
+
+    it("should format zero when target matches now", () => {
+      const now = new Date("2026-11-29T12:00:00Z");
+      const target = new Date("2026-11-29T12:00:00Z");
+      const result = formatDeadline(target, now);
+      assert.equal(result.text, "0");
+      assert.equal(result.isZero, true);
+      assert.equal(result.isPast, false);
+    });
+
+    it("should format negative hours for overdue deadline under 24 hours", () => {
+      const now = new Date("2026-11-29T15:00:00Z");
+      const target = new Date("2026-11-29T12:00:00Z"); // 3 hours ago
+      const result = formatDeadline(target, now);
+      assert.equal(result.text, "-3h");
+      assert.equal(result.isPast, true);
+      assert.equal(result.isZero, false);
+    });
+
+    it("should format negative days and hours for overdue deadline over 24 hours", () => {
+      const now = new Date("2026-12-01T14:00:00Z");
+      const target = new Date("2026-11-29T12:00:00Z"); // 2 days, 2 hours ago
+      const result = formatDeadline(target, now);
+      assert.equal(result.text, "-2d 2h");
+      assert.equal(result.isPast, true);
+    });
+  });
+
+  describe("getDaysDifference", () => {
+    it("should return 0 for same calendar day", () => {
+      const d1 = new Date(2026, 10, 29, 8, 0);
+      const d2 = new Date(2026, 10, 29, 22, 30);
+      assert.equal(getDaysDifference(d1, d2), 0);
+    });
+
+    it("should return positive days for future dates", () => {
+      const from = new Date(2026, 10, 29);
+      const target = new Date(2026, 11, 25); // Christmas 2026
+      assert.equal(getDaysDifference(target, from), 26);
+    });
+
+    it("should return negative days for past dates", () => {
+      const from = new Date(2026, 10, 29);
+      const target = new Date(2026, 10, 20);
+      assert.equal(getDaysDifference(target, from), -9);
+    });
+  });
+});

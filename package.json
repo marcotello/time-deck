@@ -6,6 +6,7 @@
   "scripts": {
     "build": "rollup -c",
     "watch": "rollup -c -w",
+    "test": "node --experimental-strip-types --test tests/**/*.test.ts",
     "validate": "streamdeck validate com.marcotello.productivity.sdPlugin",
     "typecheck": "tsc --noEmit"
   },
