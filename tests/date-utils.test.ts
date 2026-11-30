@@ -6,7 +6,7 @@ import {
   formatMinutesSeconds,
   formatDeadline,
   getDaysDifference
-} from "../src/utils/date-utils.ts";
+} from "../src/utils/date-utils";
 
 describe("date-utils", () => {
   describe("getIsoWeekNumber", () => {

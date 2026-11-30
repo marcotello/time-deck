@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { createKeySvg, escapeXml } from "../src/utils/svg-utils.ts";
+import { createKeySvg, escapeXml } from "../src/utils/svg-utils";
 
 describe("svg-utils", () => {
   describe("escapeXml", () => {
