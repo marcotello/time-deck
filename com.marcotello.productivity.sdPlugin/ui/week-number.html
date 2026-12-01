@@ -3,49 +3,160 @@
 <head>
     <meta charset="utf-8" />
     <title>Week Number Settings</title>
+    <link rel="stylesheet" href="sdpi.css" />
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            font-size: 12px;
-            color: #d8d8d8;
-            background-color: #2d2d2d;
-            margin: 0;
-            padding: 12px;
-            box-sizing: border-box;
+        .color-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
-        h2 {
-            font-size: 13px;
-            margin: 0 0 8px 0;
-            color: #ffffff;
-        }
-        .form-group {
-            margin-bottom: 10px;
-        }
-        label {
-            display: block;
-            margin-bottom: 4px;
-            color: #a0a0a0;
-        }
-        input[type="color"] {
-            width: 100%;
+        .color-row input[type="color"] {
+            width: 48px;
             height: 36px;
-            padding: 2px;
-            background-color: #1e1e1e;
-            border: 1px solid #444;
-            border-radius: 4px;
-            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .color-row input[type="text"] {
+            flex-grow: 1;
+            font-family: monospace;
+            text-transform: uppercase;
+        }
+        .preview-box {
+            width: 64px;
+            height: 64px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px auto;
+            border: 1px solid var(--border-color);
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .preview-label {
+            font-size: 9px;
+            font-weight: 600;
+            opacity: 0.7;
+            margin-bottom: 2px;
+        }
+        .preview-number {
+            font-size: 24px;
+            font-weight: 800;
+            line-height: 1;
         }
     </style>
 </head>
 <body>
     <h2>Week Number</h2>
-    <div class="form-group">
-        <label for="backgroundColor">Background Color</label>
-        <input type="color" id="backgroundColor" value="#1a1a1a" />
+    <p class="description">Displays the current ISO 8601 week number on the LCD key with customized colors.</p>
+
+    <div class="card" style="text-align: center;">
+        <div class="card-title">Live Preview</div>
+        <div id="previewBox" class="preview-box" style="background-color: #18181b; color: #ffffff;">
+            <span class="preview-label">WEEK</span>
+            <span id="previewNumber" class="preview-number">48</span>
+        </div>
     </div>
-    <div class="form-group">
-        <label for="textColor">Text Color</label>
-        <input type="color" id="textColor" value="#ffffff" />
+
+    <div class="card">
+        <div class="card-title">Color Customization</div>
+        <div class="form-group">
+            <label for="bgColorPicker">Background Color</label>
+            <div class="color-row">
+                <input type="color" id="bgColorPicker" value="#18181b" />
+                <input type="text" id="bgColorText" value="#18181B" maxlength="7" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="textColorPicker">Text Color</label>
+            <div class="color-row">
+                <input type="color" id="textColorPicker" value="#ffffff" />
+                <input type="text" id="textColorText" value="#FFFFFF" maxlength="7" />
+            </div>
+        </div>
     </div>
+
+    <div class="card">
+        <div class="card-title">ISO 8601 Standard</div>
+        <div class="gesture-list">
+            <div class="gesture-item">
+                <span class="gesture-desc">Week Start</span>
+                <span class="badge badge-primary">Monday</span>
+            </div>
+            <div class="gesture-item">
+                <span class="gesture-desc">Auto-Update</span>
+                <span class="badge badge-primary">Daily at Midnight</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-row">
+        <div class="status-dot"></div>
+        <span>Connected to Stream Deck</span>
+    </div>
+
+    <script src="sdpi.js"></script>
+    <script>
+        const bgColorPicker = document.getElementById("bgColorPicker");
+        const bgColorText = document.getElementById("bgColorText");
+        const textColorPicker = document.getElementById("textColorPicker");
+        const textColorText = document.getElementById("textColorText");
+        const previewBox = document.getElementById("previewBox");
+
+        let currentSettings = {
+            backgroundColor: "#18181b",
+            textColor: "#ffffff"
+        };
+
+        function updatePreview() {
+            previewBox.style.backgroundColor = currentSettings.backgroundColor;
+            previewBox.style.color = currentSettings.textColor;
+        }
+
+        function save() {
+            updatePreview();
+            window.setStreamDeckSettings(currentSettings);
+        }
+
+        // Two-way sync: load saved settings from Stream Deck
+        window.onSettingsLoaded(function(settings) {
+            currentSettings.backgroundColor = settings.backgroundColor || "#18181b";
+            currentSettings.textColor = settings.textColor || "#ffffff";
+
+            bgColorPicker.value = currentSettings.backgroundColor;
+            bgColorText.value = currentSettings.backgroundColor.toUpperCase();
+            textColorPicker.value = currentSettings.textColor;
+            textColorText.value = currentSettings.textColor.toUpperCase();
+
+            updatePreview();
+        });
+
+        bgColorPicker.addEventListener("input", function() {
+            currentSettings.backgroundColor = bgColorPicker.value;
+            bgColorText.value = bgColorPicker.value.toUpperCase();
+            save();
+        });
+
+        bgColorText.addEventListener("change", function() {
+            if (/^#[0-9A-Fa-f]{6}$/.test(bgColorText.value)) {
+                currentSettings.backgroundColor = bgColorText.value;
+                bgColorPicker.value = bgColorText.value;
+                save();
+            }
+        });
+
+        textColorPicker.addEventListener("input", function() {
+            currentSettings.textColor = textColorPicker.value;
+            textColorText.value = textColorPicker.value.toUpperCase();
+            save();
+        });
+
+        textColorText.addEventListener("change", function() {
+            if (/^#[0-9A-Fa-f]{6}$/.test(textColorText.value)) {
+                currentSettings.textColor = textColorText.value;
+                textColorPicker.value = textColorText.value;
+                save();
+            }
+        });
+    </script>
 </body>
 </html>
