@@ -6,7 +6,9 @@ import {
   formatMinutesSeconds,
   formatDeadline,
   getDaysDifference,
-  getMsUntilNextMidnight
+  getMsUntilNextMidnight,
+  parseCalendarDate,
+  getLocalDateKey
 } from "../src/utils/date-utils";
 
 describe("date-utils", () => {
@@ -164,6 +166,31 @@ describe("date-utils", () => {
     it("should return 24 hours when exactly at midnight", () => {
       const d = new Date(2026, 10, 30, 0, 0, 0, 0);
       assert.equal(getMsUntilNextMidnight(d), 86_400_000);
+    });
+  });
+
+  describe("parseCalendarDate", () => {
+    it("should parse valid YYYY-MM-DD into local midnight without UTC shift", () => {
+      const parsed = parseCalendarDate("2026-12-25");
+      assert.ok(parsed);
+      assert.equal(parsed.getFullYear(), 2026);
+      assert.equal(parsed.getMonth(), 11);
+      assert.equal(parsed.getDate(), 25);
+      assert.equal(parsed.getHours(), 0);
+    });
+
+    it("should reject invalid calendar dates and malformed strings", () => {
+      assert.equal(parseCalendarDate(undefined), null);
+      assert.equal(parseCalendarDate(""), null);
+      assert.equal(parseCalendarDate("2026-02-30"), null);
+      assert.equal(parseCalendarDate("12/25/2026"), null);
+    });
+  });
+
+  describe("getLocalDateKey", () => {
+    it("should format local date as zero-padded YYYY-MM-DD", () => {
+      const d = new Date(2026, 0, 5, 22, 15, 0);
+      assert.equal(getLocalDateKey(d), "2026-01-05");
     });
   });
 });

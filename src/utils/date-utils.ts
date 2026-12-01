@@ -149,3 +149,42 @@ export function getMsUntilNextMidnight(fromDate: Date = new Date()): number {
   );
   return Math.max(0, nextMidnight.getTime() - fromDate.getTime());
 }
+
+const CALENDAR_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Parses an HTML date input string ("YYYY-MM-DD") into a local-midnight Date object,
+ * avoiding UTC timezone shift bugs. Returns null if the format or calendar date is invalid.
+ */
+export function parseCalendarDate(dateStr: string | undefined): Date | null {
+  if (!dateStr) {
+    return null;
+  }
+
+  const match = CALENDAR_DATE_REGEX.exec(dateStr.trim());
+  if (!match) {
+    return null;
+  }
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+
+  const parsed = new Date(year, month - 1, day);
+  if (
+    parsed.getFullYear() !== year ||
+    parsed.getMonth() !== month - 1 ||
+    parsed.getDate() !== day
+  ) {
+    return null;
+  }
+
+  return parsed;
+}
+
+/**
+ * Returns a local calendar day key ("YYYY-MM-DD") for change detection across midnight rollovers.
+ */
+export function getLocalDateKey(date: Date = new Date()): string {
+  return `${date.getFullYear()}-${padZero(date.getMonth() + 1)}-${padZero(date.getDate())}`;
+}
