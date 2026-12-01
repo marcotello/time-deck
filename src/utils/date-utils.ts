@@ -133,3 +133,19 @@ export function getDaysDifference(targetDate: Date, fromDate: Date = new Date())
   const fromUtc = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
   return Math.round((targetUtc - fromUtc) / 86_400_000);
 }
+
+/**
+ * Calculates the number of milliseconds remaining until the next local midnight (00:00:00.000).
+ */
+export function getMsUntilNextMidnight(fromDate: Date = new Date()): number {
+  const nextMidnight = new Date(
+    fromDate.getFullYear(),
+    fromDate.getMonth(),
+    fromDate.getDate() + 1,
+    0,
+    0,
+    0,
+    0
+  );
+  return Math.max(0, nextMidnight.getTime() - fromDate.getTime());
+}

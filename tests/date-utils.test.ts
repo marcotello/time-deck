@@ -5,7 +5,8 @@ import {
   padZero,
   formatMinutesSeconds,
   formatDeadline,
-  getDaysDifference
+  getDaysDifference,
+  getMsUntilNextMidnight
 } from "../src/utils/date-utils";
 
 describe("date-utils", () => {
@@ -16,10 +17,23 @@ describe("date-utils", () => {
       assert.equal(getIsoWeekNumber(d), 48);
     });
 
+    it("should roll over ISO week on Monday", () => {
+      // 2026-11-30 is Monday of Week 49
+      const d = new Date(2026, 10, 30);
+      assert.equal(getIsoWeekNumber(d), 49);
+    });
+
     it("should calculate correct ISO week for 2024 start", () => {
       // 2024-01-01 was a Monday in Week 1
       const d = new Date(2024, 0, 1);
       assert.equal(getIsoWeekNumber(d), 1);
+    });
+
+    it("should handle ISO week 53 years accurately", () => {
+      // 2020-12-31 (Thursday) and 2021-01-01 (Friday) belong to ISO Week 53 of 2020
+      assert.equal(getIsoWeekNumber(new Date(2020, 11, 31)), 53);
+      assert.equal(getIsoWeekNumber(new Date(2021, 0, 1)), 53);
+      assert.equal(getIsoWeekNumber(new Date(2026, 11, 31)), 53);
     });
 
     it("should handle boundary week 52/53", () => {
@@ -133,6 +147,23 @@ describe("date-utils", () => {
       const from = new Date(2026, 10, 29);
       const target = new Date(2026, 10, 20);
       assert.equal(getDaysDifference(target, from), -9);
+    });
+  });
+
+  describe("getMsUntilNextMidnight", () => {
+    it("should return 1000ms when 1 second before midnight", () => {
+      const d = new Date(2026, 10, 30, 23, 59, 59, 0);
+      assert.equal(getMsUntilNextMidnight(d), 1000);
+    });
+
+    it("should return 60000ms when 1 minute before midnight", () => {
+      const d = new Date(2026, 10, 30, 23, 59, 0, 0);
+      assert.equal(getMsUntilNextMidnight(d), 60_000);
+    });
+
+    it("should return 24 hours when exactly at midnight", () => {
+      const d = new Date(2026, 10, 30, 0, 0, 0, 0);
+      assert.equal(getMsUntilNextMidnight(d), 86_400_000);
     });
   });
 });
