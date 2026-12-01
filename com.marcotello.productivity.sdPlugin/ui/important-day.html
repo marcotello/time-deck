@@ -2,50 +2,76 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <title>Important Day Settings</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            font-size: 12px;
-            color: #d8d8d8;
-            background-color: #2d2d2d;
-            margin: 0;
-            padding: 12px;
-            box-sizing: border-box;
-        }
-        h2 {
-            font-size: 13px;
-            margin: 0 0 8px 0;
-            color: #ffffff;
-        }
-        .form-group {
-            margin-bottom: 10px;
-        }
-        label {
-            display: block;
-            margin-bottom: 4px;
-            color: #a0a0a0;
-        }
-        input {
-            width: 100%;
-            padding: 6px 8px;
-            background-color: #1e1e1e;
-            border: 1px solid #444;
-            border-radius: 4px;
-            color: #fff;
-            box-sizing: border-box;
-        }
-    </style>
+    <title>Important Day Notifier Settings</title>
+    <link rel="stylesheet" href="sdpi.css" />
 </head>
 <body>
     <h2>Important Day Notifier</h2>
-    <div class="form-group">
-        <label for="eventName">Event Name</label>
-        <input type="text" id="eventName" placeholder="e.g. Birthday, Anniversary" />
+    <p class="description">Count down calendar days to an important date with an automatic celebratory highlight when the day arrives.</p>
+
+    <div class="card">
+        <div class="card-title">Event Configuration</div>
+        <div class="form-group">
+            <label for="eventNameInput">Event Name</label>
+            <input type="text" id="eventNameInput" placeholder="e.g. Birthday, Anniversary, Launch" />
+        </div>
+        <div class="form-group">
+            <label for="targetDateInput">Target Calendar Date</label>
+            <input type="date" id="targetDateInput" />
+        </div>
     </div>
-    <div class="form-group">
-        <label for="targetDate">Target Calendar Date</label>
-        <input type="date" id="targetDate" />
+
+    <div class="card">
+        <div class="card-title">Display Behavior</div>
+        <div class="gesture-list">
+            <div class="gesture-item">
+                <span class="gesture-desc">Countdown</span>
+                <span class="badge badge-primary">Event name + days left</span>
+            </div>
+            <div class="gesture-item">
+                <span class="gesture-desc">On Target Day</span>
+                <span class="badge badge-warning">Celebratory Highlight</span>
+            </div>
+            <div class="gesture-item">
+                <span class="gesture-desc">Auto-Update</span>
+                <span class="badge badge-primary">Daily at Midnight</span>
+            </div>
+        </div>
     </div>
+
+    <div class="status-row">
+        <div class="status-dot"></div>
+        <span>Connected to Stream Deck</span>
+    </div>
+
+    <script src="sdpi.js"></script>
+    <script>
+        const eventNameInput = document.getElementById("eventNameInput");
+        const targetDateInput = document.getElementById("targetDateInput");
+
+        let currentSettings = {
+            eventName: "",
+            targetDate: ""
+        };
+
+        function save() {
+            currentSettings.eventName = eventNameInput.value.trim();
+            currentSettings.targetDate = targetDateInput.value;
+            window.setStreamDeckSettings(currentSettings);
+        }
+
+        // Two-way sync: load saved settings from Stream Deck
+        window.onSettingsLoaded(function(settings) {
+            currentSettings = {
+                eventName: (settings && settings.eventName) || "",
+                targetDate: (settings && settings.targetDate) || ""
+            };
+            eventNameInput.value = currentSettings.eventName;
+            targetDateInput.value = currentSettings.targetDate;
+        });
+
+        eventNameInput.addEventListener("input", save);
+        targetDateInput.addEventListener("change", save);
+    </script>
 </body>
 </html>
